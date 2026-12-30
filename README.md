@@ -35,6 +35,8 @@ Delivery is **₹25** and becomes **free** on orders of **₹499** or above.
 ## Project Structure
 
 ```text
+├── docs/
+│   └── images/                 # Visual workflow guide diagrams for this README
 ├── index.html                  # App metadata and font imports
 ├── vite.config.ts              # Vite config (copies src/assets into dist/)
 ├── src/
@@ -62,6 +64,30 @@ Delivery is **₹25** and becomes **free** on orders of **₹499** or above.
 │       ├── CheckoutView.tsx
 │       └── TrackingView.tsx
 ```
+
+## Learning AI Studio with This Project
+
+This repository was built step by step through natural prompts and attachments, making it a practical walkthrough for learning how to work in Google AI Studio:
+
+### 1. Turn Existing HTML, CSS, and JS Files into a Working App
+Attach rough prototype files directly to your prompt and ask to interpret their layout and rebuild them into a unified, responsive web app.
+
+![01. Turn HTML Files into an App](docs/images/step1-upload-prototype.jpg)
+
+### 2. Generate Cohesive, Locally Bundled Assets
+Ask for matching photography so every card, menu item, and category shares a consistent look and loads locally without fragile external links.
+
+![02. Generate Matching Assets](docs/images/step2-generate-assets.jpg)
+
+### 3. Fix Visual Bugs by Attaching Screenshots
+When something looks wrong—such as a mismatched dish photo—attach a screenshot directly in chat so the exact issue can be identified and replaced.
+
+![03. Fix Bugs with Screenshots](docs/images/step3-visual-debugging.jpg)
+
+### 4. Document, Verify, and Share
+Wrap up by asking for clear documentation, running type checks (`npm run lint`) and a production build (`npm run build`), then previewing and sharing your app.
+
+![04. Document, Verify & Share](docs/images/step4-document-and-build.jpg)
 
 ## Getting Started
 
