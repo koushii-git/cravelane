@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spice Villa - Menu</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff3e6;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      background-color: #ffa500;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .restaurant-info {
+      text-align: center;
+      padding: 30px;
+    }
+
+    .restaurant-info img {
+      width: 80%;
+      max-width: 800px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .restaurant-info h2 {
+      color: #ff6600;
+      margin: 15px 0 5px;
+    }
+
+    .restaurant-info p {
+      font-size: 18px;
+      margin: 5px;
+    }
+
+    .menu-section {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 40px 20px;
+      gap: 25px;
+    }
+
+    .dish-card {
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 280px;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+
+    .dish-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .dish-info {
+      padding: 15px;
+    }
+
+    .dish-info h4 {
+      color: #ff6600;
+      margin-bottom: 8px;
+    }
+
+    .dish-info p {
+      margin: 3px 0;
+    }
+
+    .footer {
+      background-color: #ffa500;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .footer p {
+      color: white;
+      font-weight: bold;
+    }
+
+    .back-btn {
+      background-color: white;
+      color: #ffa500;
+      font-weight: bold;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 30px;
+      margin: 20px auto;
+      display: block;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background-color: #ffdb99;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Spice Villa</h1>
+    <p>Chennai | ⭐ 4.5 | 🕐 10:00 AM - 10:00 PM</p>
+  </div>
+
+  <div class="restaurant-info">
+    <img src="https://cdn.pixabay.com/photo/2017/08/07/00/53/restaurant-2597018_1280.jpg" alt="Spice Villa">
+    <h2>Welcome to Spice Villa</h2>
+    <p>Authentic South Indian Cuisine with a modern twist</p>
+  </div>
+
+  <div class="menu-section">
+    <div class="dish-card">
+      <img src="https://cdn.pixabay.com/photo/2015/04/08/13/13/food-712665_1280.jpg" alt="Dosa">
+      <div class="dish-info">
+        <h4>Masala Dosa</h4>
+        <p>₹120 | ⭐ 4.6</p>
+        <p>Crispy dosa stuffed with spicy mashed potatoes.</p>
+      </div>
+    </div>
+    <div class="dish-card">
+      <img src="https://cdn.pixabay.com/photo/2020/01/27/04/34/idli-4795868_1280.jpg" alt="Idli">
+      <div class="dish-info">
+        <h4>Steamed Idli</h4>
+        <p>₹90 | ⭐ 4.4</p>
+        <p>Soft rice cakes served with sambar and chutneys.</p>
+      </div>
+    </div>
+    <div class="dish-card">
+      <img src="https://cdn.pixabay.com/photo/2020/08/16/13/59/paneer-5493802_1280.jpg" alt="Paneer Tikka">
+      <div class="dish-info">
+        <h4>Paneer Tikka</h4>
+        <p>₹180 | ⭐ 4.7</p>
+        <p>Grilled paneer cubes marinated with spices.</p>
+      </div>
+    </div>
+    <div class="dish-card">
+      <img src="https://cdn.pixabay.com/photo/2021/06/14/17/46/chicken-6335895_1280.jpg" alt="Chicken Curry">
+      <div class="dish-info">
+        <h4>Chicken Chettinad</h4>
+        <p>₹200 | ⭐ 4.5</p>
+        <p>Hot and spicy Chettinad-style chicken curry.</p>
+      </div>
+    </div>
+    <div class="dish-card">
+      <img src="https://cdn.pixabay.com/photo/2017/01/10/23/01/food-1970598_1280.jpg" alt="Thali">
+      <div class="dish-info">
+        <h4>South Indian Thali</h4>
+        <p>₹250 | ⭐ 4.8</p>
+        <p>Full platter with rice, sambar, rasam, and dessert.</p>
+      </div>
+    </div>
+    <div class="dish-card">
+      <img src="https://cdn.pixabay.com/photo/2016/11/29/09/18/food-1869598_1280.jpg" alt="Biryani">
+      <div class="dish-info">
+        <h4>Veg Biryani</h4>
+        <p>₹160 | ⭐ 4.3</p>
+        <p>Fragrant rice cooked with spices and vegetables.</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="window.location.href='restaurants.html'">⬅ Back to Restaurants</button>
+
+  <div class="footer">
+    <p>"Swiggy it to your doorstep – Fast, Fresh & Fantastic!"</p>
+  </div>
+
+</body>
+</html>

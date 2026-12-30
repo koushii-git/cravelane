@@ -1,0 +1,6 @@
+{
+  "name": "CraveLane",
+  "description": "Fast, fresh food delivery from local restaurants with curated menus, trending dishes, offers, cart, and order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

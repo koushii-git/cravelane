@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cart</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #fff7ee;
+      padding: 20px;
+    }
+    .top-bar {
+      background-color: #ffa500;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 22px;
+    }
+    .cart-content {
+      background: white;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+    .back-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .back-buttons button {
+      padding: 10px 15px;
+      background: white;
+      color: #ffa500;
+      border: 2px solid #ffa500;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #total-price {
+      font-weight: bold;
+      font-size: 18px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body onload="loadCart()">
+  <div class="top-bar">🛒 Your Cart</div>
+  <div class="cart-content">
+    <div id="cart-items"></div>
+    <div id="total-price"></div>
+  </div>
+  <div class="back-buttons">
+    <button onclick="location.href='restaurants.html'">⬅ Back to Restaurants</button>
+    <button onclick="location.href='trending.html'">⬅ Back to Trending</button>
+  </div>
+
+  <script src="cart.js"></script>
+</body>
+</html>

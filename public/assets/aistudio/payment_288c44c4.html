@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff7ee;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      background-color: #ffa500;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      color: #ff6600;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ffa500;
+      padding-bottom: 10px;
+    }
+
+    .summary {
+      line-height: 1.8;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .total {
+      font-weight: bold;
+      font-size: 20px;
+      border-top: 2px dashed #ccc;
+      padding-top: 10px;
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .confirm-btn {
+      background-color: #28a745;
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: 0.3s ease;
+      display: block;
+      width: 100%;
+    }
+
+    .confirm-btn:hover {
+      background-color: #218838;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .back-link a {
+      text-decoration: none;
+      color: #ff6600;
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    Payment Page
+  </div>
+
+  <div class="container">
+    <div class="section-title">Order Summary</div>
+    <div class="summary">
+      <div class="summary-item">
+        <span>Selected Item</span>
+        <span>1 x ₹199</span>
+      </div>
+      <div class="summary-item">
+        <span>Taxes & Fees</span>
+        <span>₹18</span>
+      </div>
+      <div class="summary-item">
+        <span>Delivery Charges</span>
+        <span>₹25</span>
+      </div>
+      <div class="total">
+        <span>Total</span>
+        <span>₹242</span>
+      </div>
+    </div>
+
+    <button class="confirm-btn" onclick="confirmPayment()">Confirm & Pay</button>
+
+    <div class="back-link">
+      <p><a href="trending.html">⬅ Back to Trending</a></p>
+    </div>
+  </div>
+
+  <script>
+    function confirmPayment() {
+      alert("Payment Successful! 🎉 Your order is confirmed.");
+      window.location.href = "index.html";
+    }
+  </script>
+
+</body>
+</html>
