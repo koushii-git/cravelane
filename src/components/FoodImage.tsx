@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Utensils } from 'lucide-react';
 
 interface FoodImageProps {
@@ -6,12 +6,25 @@ interface FoodImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  fallbackSrc?: string;
 }
 
-export function FoodImage({ src, alt, className = '', fallbackLabel }: FoodImageProps) {
+export function FoodImage({
+  src,
+  alt,
+  className = '',
+  fallbackLabel,
+  fallbackSrc,
+}: FoodImageProps) {
+  const [activeSrc, setActiveSrc] = useState(src || fallbackSrc || '');
   const [failed, setFailed] = useState(false);
 
-  if (failed || !src) {
+  useEffect(() => {
+    setActiveSrc(src || fallbackSrc || '');
+    setFailed(false);
+  }, [src, fallbackSrc]);
+
+  if (failed || !activeSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#f6efe7] via-[#f1e5d8] to-[#ead8c5] text-[#8c6d53] p-4 text-center ${className}`}
@@ -28,11 +41,17 @@ export function FoodImage({ src, alt, className = '', fallbackLabel }: FoodImage
 
   return (
     <img
-      src={src}
+      src={activeSrc}
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (fallbackSrc && activeSrc !== fallbackSrc) {
+          setActiveSrc(fallbackSrc);
+        } else {
+          setFailed(true);
+        }
+      }}
       className={className}
     />
   );

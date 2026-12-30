@@ -24,6 +24,7 @@ export function DishCard({
       <div className="aspect-[4/3] w-full bg-surface-muted overflow-hidden">
         <FoodImage
           src={dish.image}
+          fallbackSrc={dish.fallbackImage}
           alt={dish.name}
           fallbackLabel={dish.name}
           className="w-full h-full object-cover"
@@ -67,9 +68,10 @@ export function DishCard({
           <button
             type="button"
             onClick={() => onOpenRestaurant(dish.restaurantId)}
-            className="mt-0.5 text-left text-xs font-medium text-ink-muted hover:text-accent transition-colors w-fit"
+            className="mt-0.5 text-left text-xs font-medium text-ink-muted hover:text-accent transition-colors line-clamp-1 w-fit"
           >
             {dish.restaurantName}
+            {dish.locality ? ` · ${dish.locality}` : ''}
           </button>
         )}
 

@@ -104,7 +104,18 @@ export function Footer({ onNavigate }: FooterProps) {
 
       <div className="border-t border-line">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
-          <span>CraveLane · Delivered hot across Chennai, Bangalore, Hyderabad, and Mumbai</span>
+          <span>
+            CraveLane · Live Chennai listings via{' '}
+            <a
+              href="https://indiarestros.com/api/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-ink"
+            >
+              IndiaRestros API
+            </a>{' '}
+            (from public-apis)
+          </span>
           <span>Free delivery on orders above ₹499</span>
         </div>
       </div>

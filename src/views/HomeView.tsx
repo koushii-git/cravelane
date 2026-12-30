@@ -1,18 +1,24 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Clock, Search, ShieldCheck, Tag } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Clock, Loader2, Search, ShieldCheck, Tag } from 'lucide-react';
 import {
   FEATURE_HIGHLIGHTS,
   HERO_IMAGE,
   RESTAURANTS,
   getAllDishes,
 } from '../data/catalog';
+import {
+  buildRestaurantStubFromDish,
+  fetchChennaiDishes,
+  fetchChennaiPlaceInfo,
+  fetchChennaiRestaurants,
+} from '../services/chennaiApi';
 import type { Dish, Restaurant, RestaurantCategory, RouteView } from '../types';
 import { FoodImage } from '../components/FoodImage';
 import { RestaurantCard } from '../components/RestaurantCard';
 
 interface HomeViewProps {
   onNavigate: (view: RouteView, preset?: RestaurantCategory) => void;
-  onSelectRestaurant: (id: string) => void;
+  onSelectRestaurant: (restaurant: Restaurant) => void;
   onApplyCoupon: (code: string) => void;
   appliedCoupon: string | null;
 }
@@ -24,26 +30,92 @@ export function HomeView({
   appliedCoupon,
 }: HomeViewProps) {
   const [query, setQuery] = useState('');
+  const [liveChennai, setLiveChennai] = useState<Restaurant[]>([]);
+  const [chennaiCount, setChennaiCount] = useState<number | null>(null);
+  const [liveSearchResults, setLiveSearchResults] = useState<Restaurant[]>([]);
+  const [liveDishResults, setLiveDishResults] = useState<Dish[]>([]);
+  const [searchingLive, setSearchingLive] = useState(false);
   const allDishes = useMemo(() => getAllDishes(), []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchChennaiPlaceInfo(controller.signal)
+      .then((info) => setChennaiCount(info.count))
+      .catch(() => {});
+    fetchChennaiRestaurants({
+      kind: 'restaurant',
+      limit: 6,
+      offset: 0,
+      signal: controller.signal,
+    })
+      .then((res) => setLiveChennai(res.restaurants))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setLiveSearchResults([]);
+      setLiveDishResults([]);
+      setSearchingLive(false);
+      return;
+    }
+    const controller = new AbortController();
+    setSearchingLive(true);
+    const timer = window.setTimeout(() => {
+      Promise.all([
+        fetchChennaiRestaurants({
+          q,
+          limit: 4,
+          offset: 0,
+          signal: controller.signal,
+        })
+          .then((res) => res.restaurants)
+          .catch(() => [] as Restaurant[]),
+        fetchChennaiDishes({
+          q,
+          limit: 4,
+          offset: 0,
+          signal: controller.signal,
+        })
+          .then((res) => res.dishes)
+          .catch(() => [] as Dish[]),
+      ])
+        .then(([restaurants, dishes]) => {
+          setLiveSearchResults(restaurants);
+          setLiveDishResults(dishes);
+        })
+        .finally(() => setSearchingLive(false));
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return { restaurants: [] as Restaurant[], dishes: [] as Dish[] };
-    const matchedRestaurants = RESTAURANTS.filter(
+    const matchedLocal = RESTAURANTS.filter(
       (r) =>
         r.name.toLowerCase().includes(q) ||
         r.cuisines.some((c) => c.toLowerCase().includes(q)) ||
         r.city.toLowerCase().includes(q)
-    ).slice(0, 3);
-    const matchedDishes = allDishes
+    ).slice(0, 2);
+    const combinedRestaurants =
+      liveSearchResults.length > 0 ? liveSearchResults : matchedLocal;
+    const matchedLocalDishes = allDishes
       .filter(
         (d) =>
           d.name.toLowerCase().includes(q) ||
           d.restaurantName.toLowerCase().includes(q)
       )
-      .slice(0, 4);
-    return { restaurants: matchedRestaurants, dishes: matchedDishes };
-  }, [query, allDishes]);
+      .slice(0, 3);
+    const combinedDishes =
+      liveDishResults.length > 0 ? liveDishResults : matchedLocalDishes;
+    return { restaurants: combinedRestaurants, dishes: combinedDishes };
+  }, [query, allDishes, liveSearchResults, liveDishResults]);
 
   const hasResults =
     searchResults.restaurants.length > 0 || searchResults.dishes.length > 0;
@@ -51,15 +123,22 @@ export function HomeView({
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchResults.restaurants.length > 0) {
-      onSelectRestaurant(searchResults.restaurants[0].id);
+      onSelectRestaurant(searchResults.restaurants[0]);
     } else if (searchResults.dishes.length > 0) {
-      onSelectRestaurant(searchResults.dishes[0].restaurantId);
+      const dish = searchResults.dishes[0];
+      if (dish.isLiveApi) {
+        onSelectRestaurant(buildRestaurantStubFromDish(dish));
+      } else {
+        const target = RESTAURANTS.find((r) => r.id === dish.restaurantId);
+        if (target) onSelectRestaurant(target);
+      }
     } else {
       onNavigate('restaurants', 'All');
     }
   };
 
-  const featuredRestaurants = RESTAURANTS.slice(0, 3);
+  const featuredRestaurants =
+    liveChennai.length > 0 ? liveChennai : RESTAURANTS.slice(0, 3);
 
   return (
     <div>
@@ -68,7 +147,9 @@ export function HomeView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-sm font-medium text-accent">
-              Hot meals from neighborhood kitchens
+              {chennaiCount
+                ? `Explore ${chennaiCount.toLocaleString('en-IN')}+ live restaurants in Chennai`
+                : 'Hot meals from Chennai kitchens'}
             </p>
             <h1 className="mt-3 font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.08]">
               Good food, delivered fresh in 30 minutes.
@@ -104,9 +185,14 @@ export function HomeView({
 
               {query.trim().length > 0 && (
                 <div className="absolute left-0 right-0 top-[54px] z-20 bg-surface border border-line rounded-xl shadow-lg p-2 max-h-80 overflow-y-auto">
-                  {!hasResults ? (
+                  {searchingLive && !hasResults ? (
+                    <div className="px-3 py-4 flex items-center justify-center gap-2 text-sm text-ink-muted">
+                      <Loader2 className="w-4 h-4 animate-spin text-accent" aria-hidden="true" />
+                      <span>Searching Chennai restaurants...</span>
+                    </div>
+                  ) : !hasResults ? (
                     <p className="px-3 py-4 text-sm text-ink-muted text-center">
-                      No matches for &ldquo;{query}&rdquo;. Try Biryani, Dosa, Pizza, or Spice Villa.
+                      No matches for &ldquo;{query}&rdquo;. Try Biryani, Dosa, Pizza, or Adyar.
                     </p>
                   ) : (
                     <div className="space-y-1">
@@ -114,36 +200,50 @@ export function HomeView({
                         <button
                           key={r.id}
                           type="button"
-                          onClick={() => onSelectRestaurant(r.id)}
+                          onClick={() => onSelectRestaurant(r)}
                           className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-muted text-left transition-colors"
                         >
                           <div>
                             <div className="text-sm font-semibold text-ink">{r.name}</div>
                             <div className="text-xs text-ink-muted">
-                              Restaurant · {r.city} · {r.cuisines[0]}
+                              {r.locality ? `${r.locality}, ` : ''}
+                              {r.city} · {r.cuisines[0]}
                             </div>
                           </div>
                           <ArrowRight className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
                         </button>
                       ))}
-                      {searchResults.dishes.map((d) => (
-                        <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => onSelectRestaurant(d.restaurantId)}
-                          className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-muted text-left transition-colors"
-                        >
-                          <div>
-                            <div className="text-sm font-medium text-ink">{d.name}</div>
-                            <div className="text-xs text-ink-muted">
-                              Dish · {d.restaurantName}
+                      {searchResults.dishes.map((d) => {
+                        const handlePickDish = () => {
+                          if (d.isLiveApi) {
+                            onSelectRestaurant(buildRestaurantStubFromDish(d));
+                          } else {
+                            const target = RESTAURANTS.find(
+                              (r) => r.id === d.restaurantId
+                            );
+                            if (target) onSelectRestaurant(target);
+                          }
+                        };
+                        return (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={handlePickDish}
+                            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-muted text-left transition-colors"
+                          >
+                            <div>
+                              <div className="text-sm font-medium text-ink">{d.name}</div>
+                              <div className="text-xs text-ink-muted">
+                                Dish · {d.restaurantName}
+                                {d.locality ? ` · ${d.locality}` : ''}
+                              </div>
                             </div>
-                          </div>
-                          <span className="text-sm font-semibold text-ink tabular-nums shrink-0">
-                            ₹{d.price}
-                          </span>
-                        </button>
-                      ))}
+                            <span className="text-sm font-semibold text-ink tabular-nums shrink-0">
+                              ₹{d.price}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -190,7 +290,7 @@ export function HomeView({
                 </div>
                 <button
                   type="button"
-                  onClick={() => onSelectRestaurant('spice-villa')}
+                  onClick={() => onSelectRestaurant(RESTAURANTS[0])}
                   className="px-4 py-2 bg-white text-ink hover:bg-accent-soft text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   Order now
@@ -275,15 +375,15 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Popular Restaurants Preview */}
+      {/* Popular Chennai Restaurants Preview */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-              Popular restaurants
+              Popular Chennai restaurants
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Local favorites loved for consistent flavor and quick dispatch.
+              Live listings from Chennai via IndiaRestros API (from public-apis).
             </p>
           </div>
           <button
@@ -291,7 +391,9 @@ export function HomeView({
             onClick={() => onNavigate('restaurants', 'All')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover transition-colors whitespace-nowrap shrink-0 w-fit"
           >
-            View all {RESTAURANTS.length} restaurants
+            {chennaiCount
+              ? `Browse all ${chennaiCount.toLocaleString('en-IN')} places`
+              : 'View all Chennai restaurants'}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

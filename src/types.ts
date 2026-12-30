@@ -23,13 +23,18 @@ export interface Dish {
   id: string;
   restaurantId: string;
   restaurantName: string;
+  locality?: string;
+  restaurantUrl?: string;
+  isLiveApi?: boolean;
   name: string;
   description: string;
   price: number;
   rating: number;
   veg: boolean;
   category: DishCategory;
+  sectionName?: string;
   image: string;
+  fallbackImage?: string;
   bestseller?: boolean;
 }
 
@@ -38,6 +43,18 @@ export interface Restaurant {
   name: string;
   tagline: string;
   city: string;
+  locality?: string;
+  address?: string;
+  phone?: string;
+  mapsUrl?: string;
+  sourceUrl?: string;
+  openNow?: boolean | null;
+  hoursToday?: string;
+  kind?: string;
+  kindLabel?: string;
+  menuItemsCount?: number | null;
+  photoUrls?: string[];
+  isLiveApi?: boolean;
   cuisines: string[];
   filterTags: RestaurantCategory[];
   rating: number;
@@ -50,6 +67,72 @@ export interface Restaurant {
   isNew?: boolean;
   offerLabel?: string;
   dishes: Dish[];
+}
+
+export interface ChennaiLocality {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+export interface ChennaiPlaceInfo {
+  id: string;
+  name: string;
+  state: string;
+  count: number;
+  kinds: Record<string, number>;
+  cuisines: Record<string, number>;
+  localities: ChennaiLocality[];
+}
+
+export interface ChennaiQueryOptions {
+  q?: string;
+  locality?: string;
+  cuisine?: string;
+  kind?: string;
+  diet?: 'veg' | 'halal';
+  openNow?: boolean;
+  limit?: number;
+  offset?: number;
+  signal?: AbortSignal;
+}
+
+export interface ChennaiRestaurantsResult {
+  restaurants: Restaurant[];
+  count: number;
+  offset: number;
+  nextOffset: number | null;
+}
+
+export interface ChennaiMenuResult {
+  dishes: Dish[];
+  sections: string[];
+  source?: string;
+  sourceUrl?: string;
+  updated?: string;
+}
+
+export interface ChennaiDishQueryOptions {
+  q?: string;
+  locality?: string;
+  veg?: boolean;
+  maxPrice?: number;
+  limit?: number;
+  offset?: number;
+  signal?: AbortSignal;
+}
+
+export interface ChennaiDishesResult {
+  dishes: Dish[];
+  count: number;
+  offset: number;
+  nextOffset: number | null;
+}
+
+export interface FeaturedChennaiDishes {
+  foods: Dish[];
+  desserts: Dish[];
+  drinks: Dish[];
 }
 
 export interface CartItem {

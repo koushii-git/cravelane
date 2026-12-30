@@ -5,6 +5,7 @@ import type {
   CartItem,
   Dish,
   PlacedOrder,
+  Restaurant,
   RestaurantCategory,
   Review,
   RouteView,
@@ -36,7 +37,9 @@ function readStorage<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [view, setView] = useState<RouteView>('home');
-  const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>('spice-villa');
+  const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant>(
+    () => findRestaurantById('spice-villa')!
+  );
   const [restaurantCategory, setRestaurantCategory] = useState<RestaurantCategory>('All');
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -107,8 +110,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectRestaurant = (id: string) => {
-    setSelectedRestaurantId(id);
+  const handleSelectRestaurant = (target: Restaurant | string) => {
+    if (typeof target === 'string') {
+      const found = findRestaurantById(target);
+      if (found) setSelectedRestaurant(found);
+    } else {
+      setSelectedRestaurant(target);
+    }
     setView('restaurant');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -193,9 +201,6 @@ export default function App() {
       return { ...prev, step: (prev.step + 1) as 0 | 1 | 2 | 3 };
     });
   };
-
-  const selectedRestaurant =
-    findRestaurantById(selectedRestaurantId) || findRestaurantById('spice-villa')!;
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
